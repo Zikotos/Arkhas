@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%228%22%20fill%3D%22%23b8f35a%22%20stroke%3D%22%23111%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M9%2021l5-5%203%203%206-8%22%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Arkhas — Compare electronics prices in Tunisia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{--paper:#f3eee3;--ink:#111;--ac:#b8f35a;--lime:#d7ff5a;--soft:#faf7f0;--mut:#5f5a50;--bad:#e03131;--b:2.5px solid #111;--sh:5px 5px 0 #111;--sh-s:3px 3px 0 #111;--mono:"Space Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper) radial-gradient(rgba(17,17,17,.16) 1px,transparent 1.2px) 0 0/22px 22px;color:var(--ink);font:500 15px/1.6 "Space Grotesk",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button,.btn{cursor:pointer;display:inline-block;text-decoration:none;background:#fff;border:2px solid var(--ink);border-radius:11px;padding:8px 14px;font-weight:700;box-shadow:var(--sh-s);transition:transform .18s,box-shadow .18s,background .2s}
+button:hover,.btn:hover{background:var(--lime);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:none}
+a,a:link,a:visited,a:hover,a:active,a:focus{color:var(--ink);-webkit-tap-highlight-color:transparent}
+a.btn,a.btn:link,a.btn:visited,a.btn:hover,a.btn:active,a.btn:focus{color:var(--ink)}
+.pri,nav button.on{background:var(--ac)}
+nav button.on:hover{background:var(--ac)}
+*{-webkit-tap-highlight-color:transparent}
+button,.btn,button:focus,button:active{color:var(--ink)}
+.final .btn{background:#fff}.final .btn:hover{background:var(--lime)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+nav{display:flex;align-items:center;gap:10px;padding:16px 0}
+nav .logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:700;margin-inline-end:auto;background:none;border:0;box-shadow:none;padding:0}
+nav .logo:hover{background:none;box-shadow:none;transform:none}
+nav svg{width:34px;height:34px;filter:drop-shadow(2px 2px 0 #111)}
+h1,h2,h3{letter-spacing:-.03em;line-height:1.2}
+.hero{text-align:center;padding:48px 0 30px}
+.hero h1{font-size:clamp(34px,7vw,64px);margin-bottom:16px}
+.hero h1 mark{background:var(--ac);padding:0 .2em;border:var(--b);border-radius:12px}
+.hero p{color:var(--mut);max-width:580px;margin:0 auto 24px;font-size:17px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btns .btn{padding:13px 24px;font-size:16px;border-radius:12px}
+.pill{display:inline-block;background:#fff;border:var(--b);box-shadow:var(--sh-s);border-radius:99px;padding:4px 14px;font:700 13px var(--mono);margin-bottom:20px}
+.sec{padding:34px 0}
+.sec>h2{text-align:center;font-size:clamp(24px,4vw,36px);margin-bottom:24px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.box,.card{background:#fff;border:var(--b);border-radius:20px;box-shadow:var(--sh);padding:20px}
+.box h3{font-size:18px;margin-bottom:6px}
+.box p{color:var(--mut)}
+.box b.n{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ac);border:var(--b);margin-bottom:12px;font-family:var(--mono)}
+.stores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.stores span{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:6px 14px;font-weight:700;box-shadow:2px 2px 0 var(--ink)}
+details{background:#fff;border:var(--b);border-radius:14px;box-shadow:var(--sh-s);padding:14px 18px;margin:0 auto 10px;max-width:720px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--mut);padding-top:8px}
+.final{text-align:center;background:var(--ac);border:var(--b);border-radius:26px;box-shadow:8px 8px 0 var(--ink);padding:44px 20px;margin:30px 0 10px}
+.final h2{font-size:clamp(24px,4vw,36px);margin-bottom:18px}
+.page-h{padding:26px 0 8px}
+.page-h h1{font-size:clamp(28px,5vw,44px);margin-bottom:6px}
+.page-h p{color:var(--mut)}
+input{width:100%;background:#fff;border:2px solid var(--ink);border-radius:11px;padding:12px 14px;font-size:16px;margin:14px 0}
+input:focus{box-shadow:var(--sh-s)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:50px}
+.card{text-align:start;display:flex;flex-direction:column;gap:8px;padding:14px;font-weight:500}
+.card:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink);background:#fff}
+.img{aspect-ratio:4/3;border:var(--b);border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:52px}
+.card small{color:var(--mut)}
+.price{font:700 20px var(--mono);white-space:nowrap}
+.tag{display:inline-block;background:var(--ac);border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:12px;font-weight:700}
+.note{background:#ffe9a8;border:var(--b);border-radius:14px;box-shadow:var(--sh-s);padding:10px 14px;margin:14px 0;font-size:13px}
+.detail{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;margin:16px 0 50px}
+.detail h2{font-size:26px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th{font:700 12px var(--mono);text-align:start;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{padding:12px 6px;border-bottom:1.5px dashed rgba(17,17,17,.35);vertical-align:middle}
+tr.best td{background:color-mix(in srgb,var(--ac) 45%,#fff)}
+td a{display:inline-block;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:9px;padding:4px 10px;font-weight:700;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+td a:hover{background:var(--lime)}
+td small{color:var(--mut);display:block}
+.empty{text-align:center;color:var(--mut);padding:40px 0;grid-column:1/-1}
+.foot{text-align:center;font:400 12px var(--mono);color:var(--mut);padding:26px 0}
+@media(max-width:760px){.detail{grid-template-columns:1fr}.tbl{overflow-x:auto}}
+
+/* ===== motion ===== */
+#curtain{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;background:var(--ac);border-inline:var(--b);display:grid;place-items:center;font:700 clamp(40px,10vw,96px)/1 "Space Grotesk",sans-serif;letter-spacing:-.04em;transform:translateX(var(--from,100%))}
+#curtain.go{visibility:visible;animation:curtain .9s cubic-bezier(.76,0,.24,1) forwards}
+#curtain span{background:#fff;border:var(--b);border-radius:18px;box-shadow:8px 8px 0 var(--ink);padding:.15em .4em;transform:rotate(-3deg)}
+@keyframes curtain{0%{transform:translateX(var(--from))}42%,58%{transform:translateX(0)}100%{transform:translateX(var(--to))}}
+html{scroll-behavior:smooth}
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+button,.btn,td a{transition:transform .22s var(--ease),box-shadow .22s var(--ease),background-color .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.7) rotate(-2deg)}60%{transform:scale(1.04) rotate(.5deg)}100%{opacity:1;transform:none}}
+@keyframes view{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes sweep{from{background-size:0 100%}to{background-size:100% 100%}}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+@keyframes rowin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+#app{animation:view .45s var(--ease) both}
+.hero .pill{animation:pop .6s var(--ease) both}
+.hero h1{animation:rise .8s .08s var(--ease) both}
+.hero h1 mark{background:linear-gradient(var(--ac),var(--ac)) 0 0/0 100% no-repeat;animation:sweep .7s .55s var(--ease) forwards}
+.hero p{animation:rise .8s .2s var(--ease) both}
+.hero .btns{animation:rise .8s .32s var(--ease) both}
+.hero .btns .btn:first-child{animation:floaty 3.2s 1.6s ease-in-out infinite}
+.hero .btns .btn:first-child:hover{animation:none}
+.rv{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.box{transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.box:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
+.rv.in.box:hover{transition-delay:0s}
+.card{transition:transform .3s var(--ease),box-shadow .3s var(--ease);animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+.img{transition:transform .35s var(--ease)}
+.nofx .card{animation:none}
+.card:hover .img{transform:rotate(-2deg) scale(1.03)}
+.stores span{animation:pop .5s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
+tbody tr{animation:rowin .5s var(--ease) both;animation-delay:calc(var(--i,0)*80ms + .15s)}
+details{transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
+details:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+details[open] p{animation:view .35s var(--ease) both}
+.final{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero h1 mark{background-size:100% 100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <nav>
+  <button class="logo" data-go=""><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#b8f35a" stroke="#111" stroke-width="2.5"/><path d="M9 21l5-5 3 3 6-8" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Arkhas</button>
+  <button data-go="" data-nav="home">Home</button>
+  <button data-go="compare" data-nav="compare">Compare prices</button>
+ </nav>
+ <main id="app"></main>
+ <div id="curtain" aria-hidden="true"><span>Arkhas</span></div>
+ <div class="foot">Arkhas is independent and not affiliated with any store. Always confirm the price on the seller's page before you buy.</div>
+</div>
+
+<script>
+"use strict";
+/* ONLY prices that were read from a store page or a price-comparison listing are here.
+   Each offer carries the date it was checked and where it came from. Add more with the scraper later. */
+const DATA={products:[
+{id:"logitech-mk120",name:"Logitech MK120 Keyboard and Mouse Combo (AZERTY, black)",ref:"920-002539",cat:"Keyboards",emoji:"⌨️",offers:[
+ {store:"Spacenet",price:39,stock:null,checked:"2026-12-10",url:"https://spacenet.tn/clavier-souris/49063-ensemble-clavier-souris-usb-logitech-mk120-noir.html",via:"Store page"},
+ {store:"Oxtek",price:39,stock:null,checked:"2026-10-10",url:"https://primini.tn/prix/12169/logitech-desktop-mk120-clavier-usb-azerty-francais-noir",via:"Primini listing"},
+ {store:"Carthago Informatique",price:39,stock:null,checked:"2026-08-29",url:"https://primini.tn/prix/12169/logitech-desktop-mk120-clavier-usb-azerty-francais-noir",via:"Primini listing"},
+ {store:"Best Buy Tunisie",price:39,stock:null,checked:"2026-08-02",url:"https://primini.tn/prix/12169/logitech-desktop-mk120-clavier-usb-azerty-francais-noir",via:"Primini listing"}]},
+{id:"logitech-mk250",name:"Logitech MK250 Wireless Keyboard (Graphite)",ref:"920-013481",cat:"Keyboards",emoji:"⌨️",offers:[
+ {store:"Spacenet",price:59,stock:null,checked:"2026-12-10",url:"https://spacenet.tn/clavier-logitech/96942-clavier-sans-fil-logitech-mk250-graphite.html",via:"Store page"}]}
+]};
+const STORES=["Tunisianet","Mytek","Scoop","Spacenet","Wiki","Oxtek"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toFixed(3).replace(/\.?0+$/,"")+" DT";
+const best=p=>p.offers.reduce((m,o)=>o.price<m.price?o:m,p.offers[0]);
+let q="";
+
+function home(){
+ $("#app").innerHTML=`
+ <section class="hero"><span class="pill">Prices for Tunisia, in DT</span>
+  <h1>Find the lowest price for any tech product <mark>in Tunisia</mark></h1>
+  <p>Arkhas puts the same product from every Tunisian online store on one page, so you can see who sells it cheapest before you pay.</p>
+  <div class="btns"><button class="btn pri" data-go="compare">Compare prices</button><a class="btn" href="#how">How it works</a></div></section>
+ <section class="sec" id="how"><h2>How it works</h2><div class="cols">
+  <div class="box"><b class="n">1</b><h3>Search a product</h3><p>Type a name or model, like “MK120” or “G213”. Browse keyboards, mice and laptops.</p></div>
+  <div class="box"><b class="n">2</b><h3>Open the product</h3><p>You see the photo, the model reference and every store that sells it.</p></div>
+  <div class="box"><b class="n">3</b><h3>Pick the best offer</h3><p>Offers are sorted from cheapest. Go straight to the store's page to buy.</p></div></div></section>
+ <section class="sec"><h2>What you get</h2><div class="cols">
+  <div class="box"><h3>One product, many stores</h3><p>The same model is matched across stores by its reference number, not by its title.</p></div>
+  <div class="box"><h3>Real prices only</h3><p>Every price shows the store, the date it was checked, and where it came from.</p></div>
+  <div class="box"><h3>Free and ad-free</h3><p>No account, no sign-up. You always buy directly from the store.</p></div></div></section>
+ <section class="sec"><h2>Stores we cover</h2><div class="stores">${STORES.map(s=>`<span>${s}</span>`).join("")}</div>
+  <p style="text-align:center;color:var(--mut);margin-top:14px">More stores are added as we connect them.</p></section>
+ <section class="sec"><h2>Questions</h2>
+  <details><summary>Are the prices accurate?</summary><p>Prices come from store pages and listings and each one shows the date it was checked. Stores change prices often, so confirm on the seller's page before you pay.</p></details>
+  <details><summary>Do you sell anything?</summary><p>No. Arkhas only compares. You buy from the store.</p></details>
+  <details><summary>Why is a product missing?</summary><p>We add products in small batches and check each price. If you need one, search again later.</p></details>
+  <div class="final"><h2>Stop overpaying for tech</h2><button class="btn" data-go="compare">Compare prices</button></div></section>`;
+}
+
+function compare(){
+ const f=DATA.products.filter(p=>(p.name+" "+p.ref).toLowerCase().includes(q.toLowerCase().trim()));
+ $("#app").innerHTML=`<div class="page-h"><h1>Compare prices</h1><p>Search a product or model to see every store's price.</p></div>
+  <input id="q" type="search" placeholder="Try: MK120, MK250, keyboard" value="${esc(q)}" aria-label="Search products">
+  <p style="font:400 13px var(--mono);color:var(--mut);margin-bottom:12px">${f.length} product${f.length===1?"":"s"}</p>
+  <div class="grid">${f.length?f.map(p=>{const b=best(p),n=p.offers.length;return `<button class="card" data-go="p/${p.id}">
+   <div class="img">${p.emoji}</div><b>${esc(p.name)}</b><small>Ref ${esc(p.ref)} · ${n} store${n===1?"":"s"}</small>
+   <div><small>Lowest price</small><br><span class="price">${fmt(b.price)}</span></div><span class="tag">${esc(b.store)}</span></button>`}).join(""):'<div class="empty">No product matches that search. Try a model number like MK120.</div>'}</div>`;
+ const i=$("#q");i.oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;compare();$("#app").classList.add("nofx");const n=$("#q");n.focus();n.setSelectionRange(pos,pos)};
+}
+
+function detail(id){
+ const p=DATA.products.find(x=>x.id===id);if(!p){location.hash="compare";return}
+ const o=[...p.offers].sort((a,b)=>a.price-b.price),top=best(p);
+ $("#app").innerHTML=`<p style="margin-top:18px"><button data-go="compare">Back to results</button></p>
+  <div class="detail"><div class="box"><div class="img">${p.emoji}</div></div>
+  <div class="box"><h2>${esc(p.name)}</h2><small style="color:var(--mut)">Reference ${esc(p.ref)}</small><br>
+  <span class="tag" style="margin-top:8px">Lowest: ${fmt(top.price)} at ${esc(top.store)}</span>
+  ${o.length<2?'<div class="note">Only one store found for this product so far, so there is nothing to compare yet.</div>':""}
+  <div class="tbl"><table><thead><tr><th>Store</th><th>Price</th><th>Checked</th><th></th></tr></thead><tbody>
+  ${o.map(x=>`<tr class="${x===top?"best":""}"><td><b>${esc(x.store)}</b><small>${esc(x.via)}</small></td>
+   <td><span class="price" style="font-size:16px">${fmt(x.price)}</span></td><td>${esc(x.checked)}</td>
+   <td><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">View offer</a></td></tr>`).join("")}
+  </tbody></table></div></div></div>`;
+ window.scrollTo(0,0);
+}
+
+function motion(){
+ const app=$("#app");app.style.animation="none";void app.offsetWidth;app.style.animation="";
+ document.querySelectorAll(".card").forEach((e,i)=>e.style.setProperty("--i",i));
+ document.querySelectorAll(".stores span").forEach((e,i)=>e.style.setProperty("--i",i));
+ document.querySelectorAll("tbody tr").forEach((e,i)=>e.style.setProperty("--i",i));
+ const els=document.querySelectorAll(".sec .box,.sec>h2,.stores,details,.final");
+ if(!("IntersectionObserver" in window)){return}
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});
+ els.forEach((e,i)=>{e.classList.add("rv");e.style.setProperty("--d",(i%3)*.09+"s");io.observe(e)});
+}
+function route(){
+ {const h=location.hash.slice(1),v=h==="compare"||h.startsWith("p/")?"compare":"home";
+  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===v))}
+ $("#app").classList.remove("nofx");
+ const h=location.hash.slice(1);
+ if(h==="compare")compare();else if(h.startsWith("p/"))detail(h.slice(2));else if(h==="how"){home();$("#how").scrollIntoView()}else{home();window.scrollTo(0,0)}
+ motion();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();const t=b.dataset.go;if(location.hash.slice(1)===t)route();else location.hash=t}});
+let cur=null;
+const RANK={home:0,compare:1,detail:2};
+const viewOf=h=>h.startsWith("p/")?"detail":h==="compare"?"compare":"home";
+function swap(){
+ const v=viewOf(location.hash.slice(1));
+ const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ if(cur===null||v===cur||reduce){cur=v;route();return}
+ const dir=RANK[v]>=RANK[cur]?1:-1;cur=v;
+ const c=$("#curtain");
+ c.style.setProperty("--from",dir>0?"100%":"-100%");c.style.setProperty("--to",dir>0?"-100%":"100%");
+ c.className="";void c.offsetWidth;c.className="go";
+ setTimeout(route,400);
+ setTimeout(()=>{c.className=""},950);
+}
+window.addEventListener("hashchange",swap);
+swap();
+/* later: fetch("products.json") from the scraper and replace DATA.products */
+</script>
+</body>
+</html>
