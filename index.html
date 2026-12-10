@@ -21,6 +21,11 @@ a.btn,a.btn:link,a.btn:visited,a.btn:hover,a.btn:active,a.btn:focus{color:var(--
 .pri,nav button.on{background:var(--ac)}
 nav button.on:hover{background:var(--ac)}
 *{-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default}
+button,.btn,summary,a{cursor:pointer}
+input{-webkit-user-select:text;user-select:text;cursor:text}
+*:not(input)::selection{background:transparent;color:inherit}
+img,svg,a{-webkit-user-drag:none;user-drag:none}
 button,.btn,button:focus,button:active{color:var(--ink)}
 .final .btn{background:#fff}.final .btn:hover{background:var(--lime)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -85,18 +90,18 @@ td small{color:var(--mut);display:block}
 html{scroll-behavior:smooth}
 :root{--ease:cubic-bezier(.22,1,.36,1)}
 button,.btn,td a{transition:transform .22s var(--ease),box-shadow .22s var(--ease),background-color .25s ease}
-@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-@keyframes pop{0%{opacity:0;transform:scale(.7) rotate(-2deg)}60%{transform:scale(1.04) rotate(.5deg)}100%{opacity:1;transform:none}}
-@keyframes view{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.7) rotate(-2deg)}60%{transform:scale(1.04) rotate(.5deg)}}
+@keyframes view{from{opacity:0;transform:translateY(14px)}}
 @keyframes sweep{from{background-size:0 100%}to{background-size:100% 100%}}
 @keyframes floaty{50%{transform:translateY(-6px)}}
-@keyframes rowin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
-#app{animation:view .45s var(--ease) both}
-.hero .pill{animation:pop .6s var(--ease) both}
-.hero h1{animation:rise .8s .08s var(--ease) both}
-.hero h1 mark{background:linear-gradient(var(--ac),var(--ac)) 0 0/0 100% no-repeat;animation:sweep .7s .55s var(--ease) forwards}
-.hero p{animation:rise .8s .2s var(--ease) both}
-.hero .btns{animation:rise .8s .32s var(--ease) both}
+@keyframes rowin{from{opacity:0;transform:translateX(-14px)}}
+#app{animation:view .45s var(--ease) backwards}
+.hero .pill{animation:pop .6s var(--ease) backwards}
+.hero h1{animation:rise .8s .08s var(--ease) backwards}
+.hero h1 mark{background:linear-gradient(var(--ac),var(--ac)) 0 0/100% 100% no-repeat;animation:sweep .7s .55s var(--ease) backwards}
+.hero p{animation:rise .8s .2s var(--ease) backwards}
+.hero .btns{animation:rise .8s .32s var(--ease) backwards}
 .hero .btns .btn:first-child{animation:floaty 3.2s 1.6s ease-in-out infinite}
 .hero .btns .btn:first-child:hover{animation:none}
 .rv{opacity:0;transform:translateY(32px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
@@ -104,15 +109,15 @@ button,.btn,td a{transition:transform .22s var(--ease),box-shadow .22s var(--eas
 .box{transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
 .box:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
 .rv.in.box:hover{transition-delay:0s}
-.card{transition:transform .3s var(--ease),box-shadow .3s var(--ease);animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*60ms)}
+.card{transition:transform .3s var(--ease),box-shadow .3s var(--ease);animation:rise .55s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
 .img{transition:transform .35s var(--ease)}
 .nofx .card{animation:none}
 .card:hover .img{transform:rotate(-2deg) scale(1.03)}
-.stores span{animation:pop .5s var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
-tbody tr{animation:rowin .5s var(--ease) both;animation-delay:calc(var(--i,0)*80ms + .15s)}
+.stores span{animation:pop .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*70ms)}
+tbody tr{animation:rowin .5s var(--ease) backwards;animation-delay:calc(var(--i,0)*80ms + .15s)}
 details{transition:box-shadow .25s var(--ease),transform .25s var(--ease)}
 details:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
-details[open] p{animation:view .35s var(--ease) both}
+details[open] p{animation:view .35s var(--ease) backwards}
 .final{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero h1 mark{background-size:100% 100%}}
 </style>
@@ -208,8 +213,10 @@ function motion(){
  if(!("IntersectionObserver" in window)){return}
  const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});
  els.forEach((e,i)=>{e.classList.add("rv");e.style.setProperty("--d",(i%3)*.09+"s");io.observe(e)});
+ setTimeout(()=>els.forEach(e=>e.classList.add("in")),3500);
 }
-function route(){
+function route(){try{route2()}catch(err){$("#app").innerHTML='<div class="note">Something went wrong loading this page. Reload and try again.</div>';console.error(err)}}
+function route2(){
  {const h=location.hash.slice(1),v=h==="compare"||h.startsWith("p/")?"compare":"home";
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===v))}
  $("#app").classList.remove("nofx");
@@ -217,6 +224,8 @@ function route(){
  if(h==="compare")compare();else if(h.startsWith("p/"))detail(h.slice(2));else if(h==="how"){home();$("#how").scrollIntoView()}else{home();window.scrollTo(0,0)}
  motion();
 }
+["copy","cut","contextmenu","dragstart","selectstart"].forEach(t=>document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest("input")))e.preventDefault()}));
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&["a","c","x","u","s"].includes(e.key.toLowerCase())&&!(e.target.closest&&e.target.closest("input")))e.preventDefault()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();const t=b.dataset.go;if(location.hash.slice(1)===t)route();else location.hash=t}});
 let cur=null;
 const RANK={home:0,compare:1,detail:2};
