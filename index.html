@@ -65,7 +65,8 @@ input:focus{box-shadow:var(--sh-s)}
 .card{text-align:start;display:flex;flex-direction:column;gap:8px;padding:14px;font-weight:500}
 .card:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink);background:#fff}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chips button.on{background:var(--ac)}
-.img img{width:100%;height:100%;object-fit:contain;padding:8px}
+.img svg{width:52%;height:auto;max-height:72%}
+.img img{mix-blend-mode:multiply;object-position:center;width:100%;height:100%;object-fit:contain;padding:8px}
 .img{aspect-ratio:4/3;overflow:hidden;border:var(--b);border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:52px}
 .card small{color:var(--mut)}
 .price{font:700 20px var(--mono);white-space:nowrap}
@@ -265,8 +266,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const fmt=n=>n.toFixed(3).replace(/\.?0+$/,"")+" DT";
 const low=p=>p.offers?best(p).price:p.lowest;
 const best=p=>p.offers.reduce((m,o)=>o.price<m.price?o:m,p.offers[0]);
-const pic=p=>p.img?`<img src="${/^https?:/.test(p.img)?esc(p.img):CDN+esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-e="${p.emoji}">`:p.emoji;
-document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.dataset.e){t.replaceWith(document.createTextNode(t.dataset.e))}},true);
+const ICON={"Other":'<svg viewBox="0 0 64 64" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="14" width="44" height="36" rx="6" fill="#fff"/><rect x="18" y="22" width="28" height="14" rx="3" fill="#b8f35a"/><path d="M18 43h14"/></svg>',"Keyboards": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"#111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"5\" y=\"16\" width=\"54\" height=\"32\" rx=\"6\" fill=\"#fff\"/><path d=\"M12 25h4M20 25h4M28 25h4M36 25h4M44 25h4M12 32h4M20 32h4M28 32h4M36 32h4M44 32h8\"/><rect x=\"17\" y=\"39\" width=\"30\" height=\"4\" rx=\"2\" fill=\"#b8f35a\"/></svg>", "Mouse": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"#111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"20\" y=\"8\" width=\"24\" height=\"48\" rx=\"12\" fill=\"#fff\"/><path d=\"M32 8v18M20 26h24\"/><rect x=\"29\" y=\"13\" width=\"6\" height=\"9\" rx=\"3\" fill=\"#b8f35a\"/></svg>", "RAM": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"#111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"20\" width=\"52\" height=\"22\" rx=\"3\" fill=\"#fff\"/><rect x=\"12\" y=\"25\" width=\"9\" height=\"12\" fill=\"#b8f35a\"/><rect x=\"25\" y=\"25\" width=\"9\" height=\"12\" fill=\"#b8f35a\"/><rect x=\"38\" y=\"25\" width=\"9\" height=\"12\" fill=\"#b8f35a\"/><path d=\"M10 42v6M16 42v6M22 42v6M28 42v6M36 42v6M42 42v6M48 42v6M54 42v6\"/></svg>", "Motherboards": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"#111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"48\" height=\"48\" rx=\"5\" fill=\"#fff\"/><rect x=\"16\" y=\"16\" width=\"14\" height=\"14\" rx=\"2\" fill=\"#b8f35a\"/><path d=\"M38 14v20M44 14v20M50 14v20M16 40h24M16 46h24\"/><circle cx=\"48\" cy=\"46\" r=\"3\"/></svg>", "Graphics cards": "<svg viewBox=\"0 0 64 64\" fill=\"none\" stroke=\"#111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"4\" y=\"18\" width=\"52\" height=\"26\" rx=\"5\" fill=\"#fff\"/><circle cx=\"20\" cy=\"31\" r=\"8\" fill=\"#b8f35a\"/><circle cx=\"40\" cy=\"31\" r=\"8\" fill=\"#b8f35a\"/><path d=\"M20 27v8M16 31h8M40 27v8M36 31h8M56 22h4v18h-4M10 44v6M16 44v6M22 44v6\"/></svg>"};
+const pic=p=>p.img?`<img src="${/^https?:/.test(p.img)?esc(p.img):CDN+esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-cat="${esc(p.cat)}">`:(ICON[p.cat]||ICON.Other);
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"){t.outerHTML=ICON[t.dataset.cat]||ICON.Other}},true);
 let q="",cat="All";
 
 function home(){
@@ -301,7 +303,7 @@ function compare(){
   <div class="grid">${f.length?f.map(p=>{const n=p.offers?p.offers.length:p.count;return `<button class="card" data-go="p/${p.id}">
    <div class="img">${pic(p)}</div><b>${esc(p.name)}</b>
    <small>${n?n+" stores compared":"Lowest listed price"}</small>
-   <div><small>From</small><br><span class="price">${fmt(low(p))}</span></div>${p.offers?`<span class="tag">${esc(best(p).store)}</span>`:""}</button>`}).join(""):'<div class="empty">No product matches that search. Try a model number like G213.</div>'}</div>`;
+   <div><small>From</small><br><span class="price">${fmt(low(p))}</span></div></button>`}).join(""):'<div class="empty">No product matches that search. Try a model number like G213.</div>'}</div>`;
  const i=$("#q");i.oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;compare();$("#app").classList.add("nofx");const n=$("#q");n.focus();n.setSelectionRange(pos,pos)};
  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;compare()});
 }
@@ -337,7 +339,7 @@ async function loadLive(p){
  box.innerHTML=`<span class="tag">Lowest now: ${fmt(top.price)} at ${esc(top.store)}</span>
   <p style="margin:8px 0;color:var(--mut)">${d.offers.length} stores compared. You can save ${fmt(max-top.price)} against the most expensive.</p>
   <div class="tbl"><table><thead><tr><th>Store</th><th>Price</th><th></th></tr></thead><tbody>${d.offers.map(x=>`<tr class="${x===top?"best":""}"><td><b>${esc(x.store)}</b></td><td><span class="price" style="font-size:16px">${fmt(x.price)}</span></td><td><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">View offer</a></td></tr>`).join("")}</tbody></table></div>`;
- if(d.img){const im=document.querySelector(".detail .img");if(im)im.innerHTML=`<img src="${esc(d.img)}" alt="" referrerpolicy="no-referrer" data-e="${p.emoji}">`}
+ if(d.img){const im=document.querySelector(".detail .img");if(im)im.innerHTML=`<img src="${esc(d.img)}" alt="" referrerpolicy="no-referrer" data-cat="${esc(p.cat)}">`}
 }
 function detail(id){
  const p=DATA.products.find(x=>x.id===id);if(!p){location.hash="compare";return}
@@ -400,7 +402,8 @@ function swap(){
  setTimeout(()=>{c.className=""},950);
 }
 window.addEventListener("hashchange",swap);
-swap();
+/* products.json is written every day by the scraper (GitHub Actions). If it is missing, the built-in products are used. */
+fetch("products.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(d&&Array.isArray(d.products)&&d.products.length>=20){DATA=d}}).catch(()=>{}).finally(swap);
 /* later: fetch("products.json") from the scraper and replace DATA.products */
 </script>
 </body>
