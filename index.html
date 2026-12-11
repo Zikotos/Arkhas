@@ -64,7 +64,9 @@ input:focus{box-shadow:var(--sh-s)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:50px}
 .card{text-align:start;display:flex;flex-direction:column;gap:8px;padding:14px;font-weight:500}
 .card:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink);background:#fff}
-.img{aspect-ratio:4/3;border:var(--b);border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:52px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chips button.on{background:var(--ac)}
+.img img{width:100%;height:100%;object-fit:contain;padding:8px}
+.img{aspect-ratio:4/3;overflow:hidden;border:var(--b);border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:52px}
 .card small{color:var(--mut)}
 .price{font:700 20px var(--mono);white-space:nowrap}
 .tag{display:inline-block;background:var(--ac);border:2px solid var(--ink);border-radius:8px;padding:0 8px;font-size:12px;font-weight:700}
@@ -136,23 +138,136 @@ details[open] p{animation:view .35s var(--ease) backwards}
 
 <script>
 "use strict";
-/* ONLY prices that were read from a store page or a price-comparison listing are here.
-   Each offer carries the date it was checked and where it came from. Add more with the scraper later. */
-const DATA={products:[
-{id:"logitech-mk120",name:"Logitech MK120 Keyboard and Mouse Combo (AZERTY, black)",ref:"920-002539",cat:"Keyboards",emoji:"⌨️",offers:[
- {store:"Spacenet",price:39,stock:null,checked:"2026-12-10",url:"https://spacenet.tn/clavier-souris/49063-ensemble-clavier-souris-usb-logitech-mk120-noir.html",via:"Store page"},
- {store:"Oxtek",price:39,stock:null,checked:"2026-10-10",url:"https://primini.tn/prix/12169/logitech-desktop-mk120-clavier-usb-azerty-francais-noir",via:"Primini listing"},
- {store:"Carthago Informatique",price:39,stock:null,checked:"2026-08-29",url:"https://primini.tn/prix/12169/logitech-desktop-mk120-clavier-usb-azerty-francais-noir",via:"Primini listing"},
- {store:"Best Buy Tunisie",price:39,stock:null,checked:"2026-08-02",url:"https://primini.tn/prix/12169/logitech-desktop-mk120-clavier-usb-azerty-francais-noir",via:"Primini listing"}]},
-{id:"logitech-mk250",name:"Logitech MK250 Wireless Keyboard (Graphite)",ref:"920-013481",cat:"Keyboards",emoji:"⌨️",offers:[
- {store:"Spacenet",price:59,stock:null,checked:"2026-12-10",url:"https://spacenet.tn/clavier-logitech/96942-clavier-sans-fil-logitech-mk250-graphite.html",via:"Store page"}]}
+/* Real data read on 2026-12-10 from Primini.tn listings (store prices and photos).
+   "full" products list every store. "list" products show the lowest listed price and link to the full comparison. */
+const P="https://primini.tn/",CDN="https://cdn.primini.tn/",GO=id=>P+"gotostore/"+id+"?clickarea=retailer&pagetype=product",DAY="2026-12-10";
+const K120=[["Shoppi",25,"2026-12-10","659dd212d9e680e345c5d48f"],["Expert Gaming",25,"2026-12-10","69c3bc17fc54187a7a425940"],["SpaceNet",25.9,"2026-12-10","684dfef6e4baa4a770f2022e"],["Tunewtec",25.9,"2026-12-10","69840abeb49e7726dbdac1d5"],["Tunisianet",25.9,"2026-12-10","5fe7c4d699cbf1ae63b57e78"],["Iminfo",25.9,"2026-12-10","6a49cba0c9fe20148b17b9cb"],["Hightechnet",25.9,"2026-12-10","6af4b97934bf0826fe3f4c5e"],["Infolog",25.9,"2026-12-10","6ad523065805a024edb6923f"],["SBS Informatique",26.9,"2026-12-10","68d31da3854067295596afd8"],["MBM Informatique",26.9,"2026-12-10","68d53c2bfc9b55477197a1ee"],["Oxfordcity",27,"2026-12-06","6b02191734bf0826fecb78e0"],["Numedia",27.9,"2026-12-10","6ae47bd38847cd826d8f3a6a"],["Cyberinfo",27.9,"2026-12-10","6a85d9225eb01bad88b7bff3"],["Alarabia",27.9,"2026-12-10","631320cffefdac158a34a328"],["Batam",29,"2026-12-10","698e48f445cb9dedc529a238"],["Bureautiques",29,"2026-12-10","6af4b94a34bf0826fe3f20e6"],["Sogeinfo",29.785,"2026-12-01","6ad2a71c5f095a1d746692c3"],["Z Store",33,"2026-12-09","6b08702134bf0826fe2ce1fa"],["Msi-drm",37,"2026-12-09","6ad2e1e25f095a1d74b33f4c"],["Eleganza",39,"2026-12-10","6a83ccad245c4a0521ac823f"]];
+/* [id, name, category, lowest price, number of offers (0 = unknown), Primini path, photo file] */
+const L=[
+["logitech-mk120","Logitech Desktop MK120 Keyboard and Mouse (AZERTY)","Keyboards",30,0,"prix/12169/logitech-desktop-mk120-clavier-usb-azerty-francais-noir",""],
+["logitech-g213","Logitech G213 Prodigy Gaming Keyboard (AZERTY)","Keyboards",119,0,"prix/60629/logitech-g-g213-prodigy-gaming-keyboard-clavier-usb-azerty-francais-noir-920-008088","250_5099206065925-logitech-g-g213-prodigy-gaming-keyboard-clavier-usb-azerty-francais-noir-920-008088-1.avif"],
+["logitech-k400","Logitech K400 Plus Wireless Touch Keyboard (AZERTY)","Keyboards",99,0,"prix/112925/logitech-k400-plus-clavier-rf-sans-fil-azerty-francais-noir-920-007129","250_5099206059276-logitech-k400-plus-clavier-rf-sans-fil-azerty-francais-noir-920-007129-1.avif"],
+["dell-kb216","Dell KB216 USB Keyboard (AZERTY)","Keyboards",41,0,"prix/12338/dell-kb216-clavier-usb-azerty-francais-noir","250_5397063704446-dell-kb216-clavier-usb-azerty-francais-noir-1.avif"],
+["redragon-k552","Redragon K552 Kumara LED Keyboard","Keyboards",99,0,"prix/11959/redragon-k552-kumara-led-clavier-usb-noir","250_6950376780508-redragon-k552-kumara-led-clavier-usb-noir-1.avif"],
+["redragon-k551","Redragon K551 Mitra Keyboard (US layout)","Keyboards",109,0,"prix/11973/redragon-k551-mitra-clavier-usb-qwerty-anglais-americain-noir","250_6950376704412-redragon-k551-mitra-clavier-usb-qwerty-anglais-americain-noir-1.avif"],
+["redragon-k606","Redragon Lakshmi K606 Mechanical Keyboard (Red switch)","Keyboards",69,0,"prix/125647/clavier-gaming-mecanique-redragon-lakshmi-k606-rainbow-led-red-switch-noir","250_clavier-gaming-mecanique-redragon-lakshmi-k606-rainbow-led-red-switch-noir-1.avif"],
+["redragon-k617","Redragon Fizz K617 RGB Mechanical Keyboard (Red switch)","Keyboards",99,0,"prix/169545/clavier-gamer-mecanique-redragon-fizz-k617-rgb-switch-rouge","250_clavier-gamer-mecanique-redragon-fizz-k617-rgb-switch-rouge-1.avif"],
+["whiteshark-shinobi","White Shark Shinobi GK-2022 Mechanical Keyboard","Keyboards",119,0,"prix/62788/clavier-gaming-mecanique-white-shark-shinobi-rgb-blanc-gk-2022","250_clavier-gaming-mecanique-white-shark-shinobi-rgb-blanc-gk-2022-1.avif"],
+["mini-bt-keyboard","Mini Bluetooth Keyboard with Touchpad (Android)","Keyboards",19,0,"prix/14446/mini-clavier-bluetooth-android-avec-touchpad","250_mini-clavier-bluetooth-android-avec-touchpad-1.avif"],
+["glab-palladium","The G-Lab Kult Palladium Wired Gaming Mouse 12800 DPI","Mouse",39,7,"prix/278762/the-g-lab-kult-palladium-souris-gaming-filaire-12800-dpi-noir",""],
+["glab-silicium","The G-Lab Kult Silicium Wireless Gaming Mouse 12000 DPI","Mouse",79,5,"prix/278817/the-g-lab-kult-silicium-souris-gaming-sans-fil-12000-dpi-rgb-noir",""],
+["redragon-m933","Redragon Axion M933-ULT Wireless Gaming Mouse (Black)","Mouse",129,4,"prix/276954/souris-gamer-sans-fil-redragon-axion-m933-ult-tri-mode-8000-hz-noir",""],
+["redragon-k1ng","Redragon K1ng M916 Pro 1K Wireless Gaming Mouse (Pink)","Mouse",92.52,0,"prix/240567/souris-gamer-sans-fil-redragon-k1ng-m916-pro-1k-rose",""],
+["redragon-m816","Redragon Decide M816 RGB Gaming Mouse","Mouse",32.71,0,"prix/211836/souris-gamer-redragon-decide-m816-rgb-noir",""],
+["logitech-g502","Logitech G502 HERO Gaming Mouse","Mouse",119,0,"prix/96536/logitech-g-g502-hero-raton-para-gaming-de-alto-rendimiento-910-005471",""],
+["logitech-g102","Logitech G102 Lightsync RGB Gaming Mouse (Blue)","Mouse",55,0,"prix/231397/souris-gamer-logitech-g102-lightsync-rgb-bleu",""],
+["logitech-g305","Logitech G305 Lightspeed Wireless Gaming Mouse","Mouse",109,0,"prix/112937/logitech-g-g305-raton-inalambrico-para-gaming-lightspeed-910-005292",""],
+["logitech-m171","Logitech M171 Wireless Mouse","Mouse",28.9,0,"prix/18009/logitech-m171-black-k-ambidextre-optique-rf-sans-fil-1000-dpi-noir-910-004424",""],
+["logitech-mx3s","Logitech MX Master 3S Wireless Mouse (Graphite)","Mouse",305,0,"prix/238610/souris-sans-fil-logitech-mx-master-3s-graphite",""],
+["hp-400","HP 400 Silent Wireless Mouse (Pink)","Mouse",65,0,"prix/231583/souris-hp-sans-fil-400-silencieuse-az7b5aa-rose",""],
+["sog-prom5","Spirit Of Gamer PRO-M5 RGB Wireless Mouse","Mouse",42,0,"prix/202015/souris-gamer-sans-fil-spirit-of-gamer-pro-m5-rgb-noir",""],
+["razer-da3","Razer DeathAdder V3 Wired Gaming Mouse","Mouse",209,0,"prix/210830/razer-deathadder-v3-souris-droitier-usb-type-a-optique-30000-dpi",""],
+["ram-277045","PNY DIMM DDR5 8 GB 5600 MHz","RAM",489,2,"prix/277045/pny-barrette-memoire-dimm-ddr5-8-go-5600-mhz",""],
+["ram-276412","Kingston FURY Beast 8 GB DDR4 3200 MHz CL16 DIMM","RAM",289,2,"prix/276412/kingston-fury-beast-8-go-ddr4-3200-mhz-cl16-dimm",""],
+["ram-276411","Kingston ValueRAM 8 GB DDR4 3200 MHz CL22 DIMM","RAM",229,2,"prix/276411/kingston-valueram-8-go-ddr4-3200-mhz-cl22-dimm",""],
+["ram-276021","PNY DIMM DDR5 16 GB 4800 MHz (Black)","RAM",760,2,"prix/276021/pny-memoire-dimm-ddr5-16-go-4800-mhz-noir",""],
+["ram-275302","Hiksemi DDR5 16 GB 5600 MHz UDIMM","RAM",899,2,"prix/275302/hiksemi-barrette-memoire-ddr5-16-go-5600-mhz-udimm",""],
+["ram-274353","Simorchip SO-DIMM 16 GB DDR4 3200 MHz CL22","RAM",329,3,"prix/274353/simorchip-barrette-memoire-so-dimm-16-go-ddr4-3200-mhz-cl22",""],
+["ram-254318","Simorchip 8 GB DDR4 3200 MHz SO-DIMM","RAM",259,2,"prix/254318/barrette-memoire-simorchip-8go-ddr4-3200mhz-so-dimm",""],
+["ram-254317","Simorchip XMP NX-1 8 GB DDR4 3200 MHz U-DIMM","RAM",259,2,"prix/254317/barrette-memoire-simorchip-xmp-nx-1-8go-ddr4-3200mhz-u-dimm",""],
+["ram-248735","RAM 8 GB DDR4 3200 MHz SO-DIMM","RAM",249,2,"prix/248735/barrette-memoire-8go-ddr4-3200-mhz-so-dimm",""],
+["ram-247345","Lexar Ares RGB 16 GB (2x8 GB) DDR4 3600 MHz U-DIMM Kit","RAM",399,2,"prix/247345/kit-barrettes-memoire-lexar-ares-rgb-16go-2x8go-ddr4-3600mhz-u-dimm",""],
+["ram-247247","HIKSEMI 16 GB DDR5 5600 MHz","RAM",769,2,"prix/247247/barrette-memoire-hiksemi-16g-ddr5-5600-mhz",""],
+["ram-246586","PNY 32 GB DDR4 3200 MHz SO-DIMM","RAM",649,2,"prix/246586/barrette-memoire-pny-32go-ddr4-3200mhz-so-dimm",""],
+["ram-245690","RAM 8 GB DDR5 5600 MHz SO-DIMM","RAM",459,2,"prix/245690/barrette-memoire-8go-ddr5-5600mhz-so-dimm",""],
+["ram-243740","Crucial 8 GB DDR4 3200 MHz","RAM",259,3,"prix/243740/barrette-memoire-crucial-8go-ddr4-3200-mhz",""],
+["ram-241972","Samsung 8 GB DDR5 5600 MHz SO-DIMM","RAM",379,4,"prix/241972/barrette-memoire-samsung-8go-ddr5-5600mhz-so-dimm",""],
+["ram-241704","Samsung 8 GB DDR5 5600 MHz SO-DIMM (second listing)","RAM",459,2,"prix/241704/barrette-memoire-samsung-8go-ddr5-5600mhz-so-dimm",""],
+["ram-239884","PNY DIMM 16 GB DDR5 5600 MHz","RAM",799,5,"prix/239884/barrette-memoire-dimm-pny-16-go-ddr5-5600-mhz",""],
+["ram-239673","Micron 8 GB DDR5 5600 MHz SO-DIMM","RAM",459,2,"prix/239673/barrette-memoire-micron-8go-ddr5-5600mhz-so-dimm",""],
+["ram-237565","PNY XLR8 Gaming RGB 16 GB DDR4 3600 MHz (White)","RAM",549,2,"prix/237565/barrette-memoire-pny-xlr8-gaming-rgb-16go-ddr4-3600-mhz-blanc",""],
+["ram-237564","PNY XLR8 Gaming RGB 16 GB DDR4 3200 MHz (White)","RAM",529,2,"prix/237564/barrette-memoire-pny-xlr8-gaming-rgb-16go-ddr4-3200-mhz-blanc",""],
+["ram-236920","SK Hynix 16 GB DDR5 5600 MHz SO-DIMM","RAM",899,2,"prix/236920/barrette-memoire-sk-hynix-16go-ddr5-5600mhz-so-dimm",""],
+["ram-236913","SK Hynix 8 GB DDR5 4800 MHz SO-DIMM","RAM",459,2,"prix/236913/barrette-memoire-sk-hynix-8go-ddr5-4800mhz-so-dimm",""],
+["ram-236912","Samsung 8 GB DDR5 4800 MHz SO-DIMM","RAM",129,4,"prix/236912/barrette-memoire-samsung-8go-ddr5-4800mhz-so-dimm",""],
+["ram-234769","Innovation IT 8 GB DDR4 3200 MHz U-DIMM","RAM",259,2,"prix/234769/barrette-memoire-innovation-it-8go-ddr4-3200mhz-u-dimm",""],
+["mb-247243","MSI Pro B760M-P DDR4 LGA1700","Motherboards",319,2,"prix/247243/carte-mere-msi-pro-b760m-p-ddr4-lga1700",""],
+["mb-246295","GIGABYTE B760M H DDR4","Motherboards",319,3,"prix/246295/carte-mere-gigabyte-b760m-h-ddr4",""],
+["mb-244134","MSI MAG X870E Gaming Max WiFi (ATX)","Motherboards",889,2,"prix/244134/carte-mere-atx-msi-mag-x870e-gaming-max-wifi",""],
+["mb-244133","MSI PRO X870E-S EVO WiFi","Motherboards",879,3,"prix/244133/carte-mere-msi-pro-x870e-s-evo-wifi",""],
+["mb-244037","MSI PRO A620AM-B EVO mATX DDR5","Motherboards",269,3,"prix/244037/carte-mere-msi-pro-a620am-b-evo-matx-ddr5",""],
+["mb-244016","MSI PRO B860-P WiFi ATX LGA 1851 DDR5","Motherboards",749,3,"prix/244016/carte-mere-msi-pro-b860-p-wifi-atx-lga-1851-ddr5",""],
+["mb-244015","MSI B850 Gaming Plus WiFi PZ ATX AM5 DDR5","Motherboards",789,3,"prix/244015/carte-mere-msi-b850-gaming-plus-wifi-pz-atx-am5-ddr5",""],
+["mb-244014","MSI B850 MLG Edition ATX AM5 DDR5","Motherboards",1079,3,"prix/244014/carte-mere-msi-b850-edition-mlg-atx-am5-ddr5",""],
+["mb-243723","MSI PRO B840-S EVO WiFi6E","Motherboards",479,6,"prix/243723/carte-mere-msi-pro-b840-s-evo-wifi6e-911-7e93-001",""],
+["mb-243719","MSI PRO B840M-B","Motherboards",319,5,"prix/243719/carte-mere-msi-pro-b840m-b-911-7e76-002",""],
+["mb-242317","ASUS B650E Max Gaming WiFi W AM5 DDR5","Motherboards",529,3,"prix/242317/carte-mere-asus-b650e-max-gaming-wifi-w-am5-ddr5",""],
+["mb-242309","ASUS ROG Strix B860-A Gaming WiFi LGA 1851 DDR5","Motherboards",889,5,"prix/242309/carte-mere-asus-rog-strix-b860-a-gaming-wifi-lga-1851-ddr5",""],
+["mb-242307","ASUS Prime B860M Max Gaming AX WiFi LGA 1851 DDR5","Motherboards",535,6,"prix/242307/carte-mere-asus-prime-b860m-max-gaming-ax-wifi-lga-1851-ddr5",""],
+["mb-242303","ASUS B850 Max Gaming WiFi W AM5 DDR5","Motherboards",789,6,"prix/242303/carte-mere-asus-b850-max-gaming-wifi-w-am5-ddr5",""],
+["mb-239163","ASUS PRIME B650-PLUS WiFi","Motherboards",529,2,"prix/239163/carte-mere-asus-prime-b650-plus-wifi",""],
+["mb-238016","MSI Pro B840M-P WiFi DDR5 AM5","Motherboards",439,3,"prix/238016/carte-mere-msi-pro-b840m-p-wifi-ddr5-amd-am5",""],
+["mb-239883","MSI PRO Z790-P WiFi ATX DDR5","Motherboards",449,5,"prix/239883/carte-mere-msi-pro-z790-p-wifi-atx-ddr5",""],
+["mb-238037","MSI Pro A620AM-B EVO DDR5 AM5","Motherboards",289,2,"prix/238037/carte-mere-msi-pro-a620am-b-evo-ddr5-amd-am5",""],
+["mb-238012","MSI B760M Gaming Plus WiFi DDR5 LGA 1700","Motherboards",469,7,"prix/238012/carte-mere-msi-b760m-gaming-plus-wifi-ddr5-lga-1700",""],
+["mb-238036","MSI Pro B760M-E DDR4 LGA 1700","Motherboards",249,5,"prix/238036/carte-mere-msi-pro-b760m-e-ddr4-lga-1700",""],
+["mb-239913","MSI PRO B760-P II ATX DDR5","Motherboards",449,3,"prix/239913/carte-mere-msi-pro-b760-p-ii-atx-ddr5",""],
+["mb-240046","GIGABYTE B850 Eagle Ice","Motherboards",659,3,"prix/240046/carte-mere-amd-gigabyte-b850-eagle-ice",""],
+["mb-238014","MSI Pro B850M-A WiFi PZ DDR5 AM5","Motherboards",659,7,"prix/238014/carte-mere-msi-pro-b850m-a-wifi-pz-ddr5-amd-am5",""],
+["mb-239888","GIGABYTE Z790 Eagle ATX LGA1700 DDR5","Motherboards",669,6,"prix/239888/carte-mere-gigabyte-z790-eagle-atx-lga1700-ddr5",""],
+["gpu-277417","MSI GeForce RTX 5060 Ventus 2X OC V1 8 GB GDDR7","Graphics cards",2011,2,"prix/277417/msi-carte-graphique-geforce-rtx-5060-ventus-2x-oc-v1-8-go-gddr7",""],
+["gpu-276467","PCWINMAX GT730 2 GB DDR5","Graphics cards",219,2,"prix/276467/pcwinmax-carte-graphique-gt730-2-go-ddr5",""],
+["gpu-249580","Sapphire Pure Radeon RX 9070 XT OC 16 GB","Graphics cards",3899,2,"prix/249580/carte-graphique-sapphire-pure-amd-radeon-rx-9070xt-oc-16-go",""],
+["gpu-249480","MSI GeForce RTX 5070 12 GB Ventus 2X OC","Graphics cards",3699,2,"prix/249480/carte-graphique-msi-geforce-rtx-5070-12g-ventus-2x-oc",""],
+["gpu-249375","GIGABYTE RTX 5090 AORUS Master 32 GB","Graphics cards",11699,4,"prix/249375/carte-graphique-gigabyte-rtx-5090-aorus-master-32go",""],
+["gpu-247590","ASUS TUF RTX 5090 32 GB GDDR7 (Black)","Graphics cards",16699,2,"prix/247590/carte-graphique-asus-tuf-rtx5090-32g-gddr7-noir",""],
+["gpu-244092","MSI GeForce RTX 5060 Ventus 2X OC 8 GB GDDR7","Graphics cards",1799,3,"prix/244092/carte-graphique-msi-geforce-rtx-5060-ventus-2x-oc-8-go-gddr7",""],
+["gpu-244044","MSI GeForce RTX 5080 Ventus 3X OC White 16 GB GDDR7","Graphics cards",7499,2,"prix/244044/carte-graphique-msi-geforce-rtx-5080-ventus-3x-oc-white-16-go-gddr7",""],
+["gpu-243709","MSI GeForce RTX 5090 32G Ventus 3X OC","Graphics cards",11499,3,"prix/243709/carte-graphique-msi-geforce-rtx-5090-32g-ventus-3x-oc",""],
+["gpu-243529","PNY GeForce RTX 5070 12 GB RGB OC Triple Fan","Graphics cards",3249,2,"prix/243529/carte-graphique-pny-geforce-rtx-5070-12go-rgb-oc-triple-fan",""],
+["gpu-242325","ASUS Dual GeForce RTX 5070 OC 12 GB GDDR7","Graphics cards",3399,7,"prix/242325/carte-graphique-asus-dual-geforce-rtx-5070-oc-12go-gddr7",""],
+["gpu-242313","ASUS Dual GeForce RTX 5060 Ti OC 16 GB GDDR7","Graphics cards",2039,7,"prix/242313/carte-graphique-asus-dual-geforce-rtx-5060ti-oc-16go-gddr7",""],
+["gpu-242304","ASUS Prime GeForce RTX 5060 OC 8 GB GDDR7","Graphics cards",1299,2,"prix/242304/carte-graphique-asus-prime-geforce-rtx-5060-oc-8go-gddr7",""],
+["gpu-242301","ASUS Prime GeForce RTX 5060 Ti OC 16 GB GDDR7","Graphics cards",2929,4,"prix/242301/carte-graphique-asus-prime-geforce-rtx-5060ti-oc-16go-gddr7",""],
+["gpu-242295","ASUS Dual GeForce RTX 5060 OC 8 GB GDDR7 (White)","Graphics cards",1239,2,"prix/242295/carte-graphique-asus-dual-geforce-rtx-5060-oc-8go-gddr7-blanc",""],
+["gpu-242285","ASUS Dual GeForce RTX 5050 OC 8 GB GDDR6","Graphics cards",999,8,"prix/242285/carte-graphique-asus-dual-geforce-rtx-5050-oc-8go-gddr6",""],
+["gpu-241989","GIGABYTE GeForce RTX 5050 Gaming OC 8 GB GDDR6","Graphics cards",1233,3,"prix/241989/carte-graphique-gigabyte-geforce-rtx-5050-gaming-oc-8go-gddr6",""],
+["gpu-241672","PNY GeForce RTX 5060 8 GB Triple Fan ARGB OC","Graphics cards",1749,4,"prix/241672/carte-graphique-pny-geforce-rtx-5060-8go-triple-fan-argb-oc",""],
+["gpu-241671","MSI GeForce RTX 5050 8G Shadow 2X OC","Graphics cards",1469,2,"prix/241671/carte-graphique-msi-geforce-rtx-5050-8g-shadow-2x-oc",""],
+["gpu-238509","Inno3D GeForce RTX 3050 8 GB GDDR6 Twin X2","Graphics cards",1099,2,"prix/238509/carte-graphique-inno3d-geforce-rtx-3050-8go-gddr6-twin-x2",""],
+["gpu-239110","ASUS Dual GeForce RTX 5060 8 GB GDDR7","Graphics cards",1179,5,"prix/239110/carte-graphique-asus-dual-geforce-rtx-5060-8go-gddr7",""],
+["gpu-239111","ASUS Prime GeForce RTX 5050 8 GB GDDR6","Graphics cards",1649,4,"prix/239111/carte-graphique-asus-prime-geforce-rtx-5050-8go-gddr6",""],
+["gpu-238508","Inno3D GeForce RTX 3050 6 GB GDDR6 Twin X2 V2","Graphics cards",1089,2,"prix/238508/carte-graphique-gaming-inno3d-geforce-rtx-3050-6go-gddr6-twin-x2-v2",""],
+["gpu-239712","MSI GeForce RTX 5080 Ventus 3X OC 16 GB GDDR7","Graphics cards",4300,2,"prix/239712/carte-graphique-msi-geforce-rtx-5080-ventus-3x-oc-16-go-gddr7",""],
+["gpu-206473","Zotac Gaming GeForce RTX 5060 Solo 8 GB","Graphics cards",1049,0,"prix/206473/zotac-gaming-geforce-rtx-5060-solo-nvidia-8-go-gddr7",""],
+["gpu-214152","MSI GeForce RTX 5050 Shadow 2X OC 8 GB GDDR6","Graphics cards",939,0,"prix/214152/carte-graphique-msi-geforce-rtx-5050-shadow-2x-oc-8-go-gddr6",""],
+["gpu-213092","MSI GeForce RTX 5060 Ti 16G Gaming Trio OC","Graphics cards",1929,0,"prix/213092/carte-graphique-gamer-msi-geforce-rtx-5060-ti-16g-gaming-trio-oc",""],
+["gpu-213211","MSI GeForce RTX 5060 Ti 8G Ventus 2X OC Plus","Graphics cards",1469,0,"prix/213211/carte-graphique-msi-geforce-rtx-5060-ti-8g-ventus-2x-oc-plus",""],
+["gpu-213099","MSI GeForce RTX 5070 Ti 16G Vanguard SOC","Graphics cards",3669,0,"prix/213099/carte-graphique-gamer-msi-geforce-rtx-5070-ti-16g-vanguard-soc",""],
+["gpu-212895","MSI GeForce RTX 5070 12G Shadow 2X OC","Graphics cards",2299,0,"prix/212895/carte-graphique-gamer-msi-geforce-rtx-5070-12g-shadow-2x-oc",""],
+["gpu-212894","MSI GeForce RTX 5070 12G Inspire 3X OC","Graphics cards",2589,0,"prix/212894/carte-graphique-gamer-msi-geforce-rtx-5070-12g-inspire-3x-oc",""],
+["gpu-212822","MSI GeForce RTX 5090 32 GB Ventus 3X OC GDDR7","Graphics cards",8553,0,"prix/212822/carte-graphique-msi-geforce-rtx-5090-32-go-ventus-3x-oc-gddr7",""],
+["gpu-212964","MSI GeForce RTX 5080 16G Shadow 3X OC","Graphics cards",4319,0,"prix/212964/carte-graphique-gamer-msi-geforce-rtx-5080-16g-shadow-3x-oc",""],
+["gpu-174110","GIGABYTE RTX 4060 WindForce 8 GB 2X (Black)","Graphics cards",1033,0,"prix/174110/carte-graphique-gigabyte-rtx-4060-windforce-8-go-gddr6-2x-noir",""],
+["gpu-153422","MSI GeForce RTX 4060 Ventus 2X 8 GB OC","Graphics cards",1089,0,"prix/153422/carte-graphique-msi-geforce-rtx-4060-ventus-2x-noir-8-go-oc-edition-gaming",""],
+["gpu-127458","MSI Radeon RX 6600 Mech 2X 8G","Graphics cards",1189,0,"prix/127458/carte-graphique-msi-radeon-rx-6600-mech-2x-8g",""],
+["gpu-202476","GIGABYTE Gaming Radeon RX 7800 XT OC 16 GB","Graphics cards",1899,0,"prix/202476/gigabyte-gaming-radeon-rx-7800-xt-oc-amd-16-go-gddr6",""]
+];
+const EM={Keyboards:"⌨️",Mouse:"🖱️",RAM:"🧠",Motherboards:"🔌","Graphics cards":"🎮"};
+let DATA={products:[
+ {id:"logitech-k120",name:"Logitech K120 Wired Keyboard (AZERTY, black)",ref:"920-002488",cat:"Keyboards",emoji:"⌨️",img:"250_5099206020726-logitech-k120-corded-keyboard-clavier-usb-azerty-francais-noir-1.jpg",
+  offers:K120.map(o=>({store:o[0],price:o[1],checked:o[2],url:GO(o[3])}))},
+ ...L.map(x=>({id:x[0],name:x[1],cat:x[2],emoji:EM[x[2]]||"📦",img:x[6],lowest:x[3],count:x[4],src:P+x[5]}))
 ]};
-const STORES=["Tunisianet","Mytek","Scoop","Spacenet","Wiki","Oxtek"];
+const STORES=["Tunisianet","SpaceNet","MyTEK","Shoppi","Expert Gaming","Tunewtec","Numedia","Batam","Infolog","Cyberinfo","and more"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>n.toFixed(3).replace(/\.?0+$/,"")+" DT";
+const low=p=>p.offers?best(p).price:p.lowest;
 const best=p=>p.offers.reduce((m,o)=>o.price<m.price?o:m,p.offers[0]);
-let q="";
+const pic=p=>p.img?`<img src="${/^https?:/.test(p.img)?esc(p.img):CDN+esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-e="${p.emoji}">`:p.emoji;
+document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&t.dataset.e){t.replaceWith(document.createTextNode(t.dataset.e))}},true);
+let q="",cat="All";
 
 function home(){
  $("#app").innerHTML=`
@@ -165,43 +280,86 @@ function home(){
   <div class="box"><b class="n">2</b><h3>Open the product</h3><p>You see the photo, the model reference and every store that sells it.</p></div>
   <div class="box"><b class="n">3</b><h3>Pick the best offer</h3><p>Offers are sorted from cheapest. Go straight to the store's page to buy.</p></div></div></section>
  <section class="sec"><h2>What you get</h2><div class="cols">
-  <div class="box"><h3>One product, many stores</h3><p>The same model is matched across stores by its reference number, not by its title.</p></div>
+  <div class="box"><h3>One product, many stores</h3><p>The same model is matched across stores, so you compare like with like.</p></div>
   <div class="box"><h3>Real prices only</h3><p>Every price shows the store, the date it was checked, and where it came from.</p></div>
   <div class="box"><h3>Free and ad-free</h3><p>No account, no sign-up. You always buy directly from the store.</p></div></div></section>
  <section class="sec"><h2>Stores we cover</h2><div class="stores">${STORES.map(s=>`<span>${s}</span>`).join("")}</div>
   <p style="text-align:center;color:var(--mut);margin-top:14px">More stores are added as we connect them.</p></section>
  <section class="sec"><h2>Questions</h2>
-  <details><summary>Are the prices accurate?</summary><p>Prices come from store pages and listings and each one shows the date it was checked. Stores change prices often, so confirm on the seller's page before you pay.</p></details>
+  <details><summary>Are the prices accurate?</summary><p>Prices are read from Tunisian store listings and each one shows the date it was checked. Stores change prices often, so confirm on the seller's page before you pay.</p></details>
   <details><summary>Do you sell anything?</summary><p>No. Arkhas only compares. You buy from the store.</p></details>
   <details><summary>Why is a product missing?</summary><p>We add products in small batches and check each price. If you need one, search again later.</p></details>
   <div class="final"><h2>Stop overpaying for tech</h2><button class="btn" data-go="compare">Compare prices</button></div></section>`;
 }
 
 function compare(){
- const f=DATA.products.filter(p=>(p.name+" "+p.ref).toLowerCase().includes(q.toLowerCase().trim()));
- $("#app").innerHTML=`<div class="page-h"><h1>Compare prices</h1><p>Search a product or model to see every store's price.</p></div>
-  <input id="q" type="search" placeholder="Try: MK120, MK250, keyboard" value="${esc(q)}" aria-label="Search products">
-  <p style="font:400 13px var(--mono);color:var(--mut);margin-bottom:12px">${f.length} product${f.length===1?"":"s"}</p>
-  <div class="grid">${f.length?f.map(p=>{const b=best(p),n=p.offers.length;return `<button class="card" data-go="p/${p.id}">
-   <div class="img">${p.emoji}</div><b>${esc(p.name)}</b><small>Ref ${esc(p.ref)} · ${n} store${n===1?"":"s"}</small>
-   <div><small>Lowest price</small><br><span class="price">${fmt(b.price)}</span></div><span class="tag">${esc(b.store)}</span></button>`}).join(""):'<div class="empty">No product matches that search. Try a model number like MK120.</div>'}</div>`;
+ const f=DATA.products.filter(p=>(cat==="All"||p.cat===cat)&&(p.name+" "+(p.ref||"")).toLowerCase().includes(q.toLowerCase().trim()));
+ $("#app").innerHTML=`<div class="page-h"><h1>Compare prices</h1><p>Search a product or model to see the lowest price in Tunisia.</p></div>
+  <input id="q" type="search" placeholder="Try: K120, G213, G502, keyboard" value="${esc(q)}" aria-label="Search products">
+  <div class="chips">${["All",...new Set(DATA.products.map(p=>p.cat))].map(k=>`<button data-c="${k}" class="${k===cat?"on":""}">${k}</button>`).join("")}</div>
+  <p style="font:400 13px var(--mono);color:var(--mut);margin-bottom:12px">${f.length} product${f.length===1?"":"s"}${DATA.updated?" · updated "+esc(String(DATA.updated).slice(0,10)):""}</p>
+  <div class="grid">${f.length?f.map(p=>{const n=p.offers?p.offers.length:p.count;return `<button class="card" data-go="p/${p.id}">
+   <div class="img">${pic(p)}</div><b>${esc(p.name)}</b>
+   <small>${n?n+" stores compared":"Lowest listed price"}</small>
+   <div><small>From</small><br><span class="price">${fmt(low(p))}</span></div>${p.offers?`<span class="tag">${esc(best(p).store)}</span>`:""}</button>`}).join(""):'<div class="empty">No product matches that search. Try a model number like G213.</div>'}</div>`;
  const i=$("#q");i.oninput=e=>{q=e.target.value;const pos=e.target.selectionStart;compare();$("#app").classList.add("nofx");const n=$("#q");n.focus();n.setSelectionRange(pos,pos)};
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{cat=b.dataset.c;compare()});
 }
 
+
+/* Live store prices, loaded in the visitor's browser when a product is opened.
+   It can fail (the source may block it); then the "See every store's price" button is still there. */
+const LIVE={};
+const num=t=>{const m=/(\d[\d\s\u00a0\u202f.]*(?:,\d+)?)\s*DT/.exec(t);if(!m)return null;const v=parseFloat(m[1].replace(/[\s\u00a0\u202f]/g,"").replace(",","."));return isNaN(v)?null:v};
+async function grab(url){
+ for(const t of [url,"https://api.allorigins.win/raw?url="+encodeURIComponent(url),"https://corsproxy.io/?"+encodeURIComponent(url)]){
+  try{const c=new AbortController(),id=setTimeout(()=>c.abort(),7000);const r=await fetch(t,{signal:c.signal});clearTimeout(id);
+   if(r.ok){const h=await r.text();if(h.length>3000&&/gotostore/.test(h))return h}}catch(e){}
+ }return null}
+function parseLive(html){
+ const d=new DOMParser().parseFromString(html,"text/html"),og=d.querySelector('meta[property="og:image"]');
+ const offers=[];let cur=null;
+ d.querySelectorAll("img,a").forEach(el=>{
+  if(el.tagName==="IMG"&&(el.getAttribute("alt")||"").startsWith("Logo ")){cur=el.getAttribute("alt").slice(5).trim();return}
+  const h=el.getAttribute("href")||"";
+  if(el.tagName==="A"&&cur&&h.includes("/gotostore/")){const pr=num(el.textContent);if(pr==null)return;
+   offers.push({store:cur,price:pr,url:/^https?:/.test(h)?h:P.slice(0,-1)+h});cur=null}
+ });
+ offers.sort((a,b)=>a.price-b.price);
+ return {img:og&&og.content||"",offers:offers.slice(0,25)}
+}
+async function loadLive(p){
+ let d=LIVE[p.id];
+ if(d===undefined){const h=await grab(p.src);d=LIVE[p.id]=h?parseLive(h):null}
+ const box=$("#live");if(!box||location.hash.slice(1)!=="p/"+p.id)return;
+ if(!d||d.offers.length<2){box.innerHTML='<span class="tag">Lowest listed price: '+fmt(p.lowest)+'</span><p style="color:var(--mut);margin:10px 0">The store-by-store prices could not be loaded here. Use the button below to see them.</p>';return}
+ const top=d.offers[0],max=d.offers[d.offers.length-1].price;
+ box.innerHTML=`<span class="tag">Lowest now: ${fmt(top.price)} at ${esc(top.store)}</span>
+  <p style="margin:8px 0;color:var(--mut)">${d.offers.length} stores compared. You can save ${fmt(max-top.price)} against the most expensive.</p>
+  <div class="tbl"><table><thead><tr><th>Store</th><th>Price</th><th></th></tr></thead><tbody>${d.offers.map(x=>`<tr class="${x===top?"best":""}"><td><b>${esc(x.store)}</b></td><td><span class="price" style="font-size:16px">${fmt(x.price)}</span></td><td><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">View offer</a></td></tr>`).join("")}</tbody></table></div>`;
+ if(d.img){const im=document.querySelector(".detail .img");if(im)im.innerHTML=`<img src="${esc(d.img)}" alt="" referrerpolicy="no-referrer" data-e="${p.emoji}">`}
+}
 function detail(id){
  const p=DATA.products.find(x=>x.id===id);if(!p){location.hash="compare";return}
- const o=[...p.offers].sort((a,b)=>a.price-b.price),top=best(p);
+ let body;
+ if(p.offers){
+  const o=[...p.offers].sort((a,b)=>a.price-b.price),top=o[0],max=o[o.length-1].price;
+  body=`<span class="tag">Lowest: ${fmt(top.price)} at ${esc(top.store)}</span>
+   <p style="margin:8px 0;color:var(--mut)">${o.length} stores compared. The most expensive is ${fmt(max)}, so you can save ${fmt(max-top.price)}.</p>
+   <div class="tbl"><table><thead><tr><th>Store</th><th>Price</th><th>Checked</th><th></th></tr></thead><tbody>
+   ${o.map(x=>`<tr class="${x===top?"best":""}"><td><b>${esc(x.store)}</b></td><td><span class="price" style="font-size:16px">${fmt(x.price)}</span></td><td>${esc(x.checked)}</td>
+   <td><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">View offer</a></td></tr>`).join("")}</tbody></table></div>`;
+ }else{
+  body=`<div id="live"><span class="tag">Lowest listed price: ${fmt(p.lowest)}</span>
+   <p style="margin:10px 0;color:var(--mut)">${p.count?p.count+" stores sell this product. ":""}This is the lowest price listed on Primini in Nov–Dec 2026, so check the current price in the store.</p>
+   <p style="color:var(--mut)">Loading store prices…</p></div>
+   <a class="btn pri" href="${esc(p.src)}" target="_blank" rel="noopener noreferrer">See every store's price</a>`;
+ }
  $("#app").innerHTML=`<p style="margin-top:18px"><button data-go="compare">Back to results</button></p>
-  <div class="detail"><div class="box"><div class="img">${p.emoji}</div></div>
-  <div class="box"><h2>${esc(p.name)}</h2><small style="color:var(--mut)">Reference ${esc(p.ref)}</small><br>
-  <span class="tag" style="margin-top:8px">Lowest: ${fmt(top.price)} at ${esc(top.store)}</span>
-  ${o.length<2?'<div class="note">Only one store found for this product so far, so there is nothing to compare yet.</div>':""}
-  <div class="tbl"><table><thead><tr><th>Store</th><th>Price</th><th>Checked</th><th></th></tr></thead><tbody>
-  ${o.map(x=>`<tr class="${x===top?"best":""}"><td><b>${esc(x.store)}</b><small>${esc(x.via)}</small></td>
-   <td><span class="price" style="font-size:16px">${fmt(x.price)}</span></td><td>${esc(x.checked)}</td>
-   <td><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">View offer</a></td></tr>`).join("")}
-  </tbody></table></div></div></div>`;
+  <div class="detail"><div class="box"><div class="img">${pic(p)}</div></div>
+  <div class="box"><h2>${esc(p.name)}</h2>${p.ref?`<small style="color:var(--mut)">Reference ${esc(p.ref)}</small><br>`:""}${body}</div></div>`;
  window.scrollTo(0,0);
+ if(!p.offers)loadLive(p);
 }
 
 function motion(){
